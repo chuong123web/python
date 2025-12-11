@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-900 bg-cover bg-center"
+  style="background-image: url('/static/img/bg-login.jpg');">
+  <div class="w-full max-w-4xl flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden bg-gray-800/90">
+    <!-- Welcome Side -->
+    <div class="md:w-1/2 flex flex-col items-center justify-center bg-teal-700 p-10 text-white">
+      <div class="flex flex-col items-center">
+        <div class="bg-white rounded-full p-4 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-teal-700" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M9 12l2 2 4-4M7 8a4 4 0 118 0 4 4 0 01-8 0z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold mb-2">Chào mừng trở lại!</h2>
+        <p class="text-center text-teal-100 max-w-xs">Đăng nhập để khám phá các bộ sưu tập thời trang mới nhất và nhận
+          ưu đãi độc quyền.</p>
+      </div>
+    </div>
+    <!-- Login Form Side -->
+    <div class="md:w-1/2 bg-gray-900 p-10 flex flex-col justify-center">
+      <h2 class="text-2xl font-bold text-teal-400 mb-6">Đăng Nhập</h2>
+      {% if messages %}
+      {% for message in messages %}
+      <div class="bg-red-500 text-white px-4 py-2 rounded mb-4">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+      <form method="post" action="/login/" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-gray-300 mb-1">Email hoặc Tên đăng nhập</label>
+          <input type="text" name="username" required
+            class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+        </div>
+        <div>
+          <label class="block text-gray-300 mb-1">Mật khẩu</label>
+          <div class="relative">
+            <input type="password" name="password" required
+              class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-400 pr-10">
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center text-gray-400">
+            <input type="checkbox" class="form-checkbox text-teal-500 mr-2"> Ghi nhớ đăng nhập
+          </label>
+          <a href="#" class="text-teal-400 hover:underline text-sm">Quên mật khẩu?</a>
+        </div>
+        <button type="submit"
+          class="w-full py-3 bg-teal-500 text-white rounded-lg font-bold hover:bg-teal-600 transition flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+          Đăng Nhập
+        </button>
+      </form>
+      <div class="flex items-center my-6">
+        <div class="flex-grow border-t border-gray-700"></div>
+        <span class="mx-4 text-gray-400">Hoặc đăng nhập với</span>
+        <div class="flex-grow border-t border-gray-700"></div>
+      </div>
+      <div class="flex gap-4 mb-4">
+        <a href="#"
+          class="flex-1 flex items-center justify-center gap-2 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"><svg
+            class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M22.675 0h-21.35C.6 0 0 .6 0 1.326v21.348C0 23.4.6 24 1.326 24h11.495v-9.294H9.691v-3.622h3.13V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.797.143v3.24l-1.918.001c-1.504 0-1.797.715-1.797 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116C23.4 24 24 23.4 24 22.674V1.326C24 .6 23.4 0 22.675 0" />
+          </svg> Facebook</a>
+        <a href="#"
+          class="flex-1 flex items-center justify-center gap-2 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"><svg
+            class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M21.805 10.023h-9.18v3.955h5.273c-.227 1.2-1.363 3.52-5.273 3.52-3.174 0-5.76-2.626-5.76-5.86s2.586-5.86 5.76-5.86c1.81 0 3.02.77 3.72 1.43l2.54-2.47C16.36 3.67 14.36 2.7 12.02 2.7 6.48 2.7 2 7.18 2 12.7s4.48 10 10.02 10c5.77 0 9.56-4.06 9.56-9.77 0-.66-.07-1.16-.17-1.63z" />
+          </svg> Google</a>
+      </div>
+      <div class="text-center text-gray-400">
+        Chưa có tài khoản? <a href="/register/" class="text-teal-400 hover:underline font-semibold">Đăng ký ngay</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Giỏ hàng - Shope{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12">
+  <div class="max-w-6xl mx-auto px-4">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+        🛒 Giỏ hàng
+      </h1>
+      {% if cart_items %}
+      <button onclick="clearAllCart()"
+        class="text-red-500 hover:text-red-600 text-sm font-medium flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Xóa tất cả
+      </button>
+      {% endif %}
+    </div>
+
+    {% if cart_items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Danh sách sản phẩm -->
+      <div class="lg:col-span-2 space-y-4">
+        {% for item in cart_items %}
+        <div class="cart-item bg-white rounded-2xl p-5 shadow-md flex items-center gap-5 border border-gray-100"
+          data-id="{{ item.id }}">
+          <!-- Ảnh sản phẩm -->
+          <div class="w-24 h-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
+            {% if item.image %}
+            <img src="{{ item.image }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center text-gray-400">
+              <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Thông tin -->
+          <div class="flex-1">
+            <h3 class="text-gray-800 font-semibold mb-1 line-clamp-2">{{ item.name }}</h3>
+            <div class="text-pink-500 font-bold text-lg">{{ item.price|floatformat:0|intcomma }}đ</div>
+          </div>
+
+          <!-- Số lượng -->
+          <div class="flex items-center gap-3 bg-gray-100 rounded-full px-3 py-2">
+            <button class="text-gray-500 hover:text-pink-500 transition"
+              onclick="updateQuantity('{{ item.id }}', 'decrease')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+              </svg>
+            </button>
+            <span class="item-quantity font-bold text-gray-700 min-w-8 text-center">{{ item.quantity }}</span>
+            <button class="text-gray-500 hover:text-pink-500 transition"
+              onclick="updateQuantity('{{ item.id }}', 'increase')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Xóa -->
+          <button class="text-red-400 hover:text-red-500 p-2 hover:bg-red-50 rounded-full transition"
+            onclick="removeItem('{{ item.id }}')">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Tổng tiền -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl p-6 shadow-md sticky top-24 border border-gray-100">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Tóm tắt đơn hàng</h3>
+
+          <div class="space-y-4 border-b border-gray-200 pb-4 mb-4">
+            <div class="flex justify-between text-gray-600">
+              <span>Số sản phẩm</span>
+              <span id="totalItemsCount">{{ cart_items|length }}</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+              <span>Tạm tính</span>
+              <span id="subtotalDisplay">{{ total|floatformat:0|intcomma }}đ</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+              <span>Phí vận chuyển</span>
+              <span class="text-green-500">Miễn phí</span>
+            </div>
+          </div>
+
+          <div class="flex justify-between text-xl font-bold text-gray-800 mb-6">
+            <span>Tổng cộng</span>
+            <span class="text-pink-500" id="totalDisplay">{{ total|floatformat:0|intcomma }}đ</span>
+          </div>
+
+          <button onclick="openCheckoutModal()"
+            class="w-full bg-pink-500 hover:bg-pink-600 text-white py-4 rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Tiến hành thanh toán
+          </button>
+
+          <a href="/" class="block text-center text-gray-500 hover:text-pink-500 mt-4 text-sm">
+            ← Tiếp tục mua sắm
+          </a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Giỏ hàng trống -->
+    <div class="text-center py-20">
+      <div class="text-8xl mb-6">🛒</div>
+      <h2 class="text-3xl font-bold text-gray-800 mb-3">Giỏ hàng trống</h2>
+      <p class="text-gray-500 mb-8">Bạn chưa thêm sản phẩm nào vào giỏ hàng</p>
+      <a href="/"
+        class="inline-block bg-pink-500 hover:bg-pink-600 text-white px-8 py-3 rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg">
+        🛍️ Khám phá sản phẩm
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Modal Thanh Toán -->
+<div id="checkoutModal"
+  style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+  <div
+    style="background: white; border-radius: 16px; padding: 32px; max-width: 400px; width: 90%; margin: auto; position: relative;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <h2 style="color: #1f2937; font-size: 24px; font-weight: bold; margin: 0;">
+        📦 Thông tin giao hàng
+      </h2>
+      <button onclick="closeCheckoutModal()"
+        style="background: none; border: none; color: #9ca3af; font-size: 28px; cursor: pointer;">&times;</button>
+    </div>
+
+    <form id="checkoutForm">
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; color: #6b7280; margin-bottom: 8px; font-weight: 500;">📍 Địa chỉ giao
+          hàng</label>
+        <input type="text" id="address" name="address" required placeholder="Nhập địa chỉ của bạn..."
+          style="width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; color: #1f2937; font-size: 16px; box-sizing: border-box;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; color: #6b7280; margin-bottom: 8px; font-weight: 500;">📧 Email</label>
+        <input type="email" id="email" name="email" required placeholder="Nhập email của bạn..."
+          style="width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; color: #1f2937; font-size: 16px; box-sizing: border-box;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; color: #6b7280; margin-bottom: 8px; font-weight: 500;">📱 Số điện thoại</label>
+        <input type="tel" id="phone" name="phone" required placeholder="Nhập số điện thoại..."
+          style="width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; color: #1f2937; font-size: 16px; box-sizing: border-box;">
+      </div>
+
+      <div style="padding-top: 16px; border-top: 1px solid #e5e7eb;">
+        <div style="display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 16px;">
+          <span style="color: #6b7280;">Tổng thanh toán:</span>
+          <span style="color: #ec4899; font-weight: bold;" id="modalTotal">{{ total|floatformat:0|intcomma }}đ</span>
+        </div>
+
+        <button type="submit"
+          style="width: 100%; background: #ec4899; color: white; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 600; border: none; cursor: pointer;">
+          ✅ Xác nhận thanh toán
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Thành Công -->
+<div id="successModal"
+  style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+  <div
+    style="background: white; border-radius: 16px; padding: 32px; max-width: 400px; width: 90%; margin: auto; text-align: center;">
+    <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
+    <h2 style="color: #1f2937; font-size: 24px; font-weight: bold; margin-bottom: 8px;">Thanh toán thành công!</h2>
+    <p style="color: #6b7280; margin-bottom: 24px;">Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ với bạn sớm nhất.</p>
+
+    <div>
+      <a href="/gio-hang/"
+        style="display: block; width: 100%; background: #ec4899; color: white; padding: 12px; border-radius: 12px; font-weight: 600; text-decoration: none; margin-bottom: 12px; box-sizing: border-box;">
+        🛒 Tiếp tục thanh toán
+      </a>
+      <a href="/"
+        style="display: block; width: 100%; background: #f3f4f6; color: #1f2937; padding: 12px; border-radius: 12px; font-weight: 600; text-decoration: none; box-sizing: border-box;">
+        🛍️ Tiếp tục mua sắm
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function formatPrice(price) {
+    return Math.round(price).toLocaleString('vi-VN') + 'đ';
+  }
+
+  function updateQuantity(productId, action) {
+    const url = action === 'increase'
+      ? '/gio-hang/tang/' + productId + '/'
+      : '/gio-hang/giam/' + productId + '/';
+
+    fetch(url, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          if (data.removed) {
+            document.querySelector('.cart-item[data-id="' + productId + '"]').remove();
+          } else {
+            const item = document.querySelector('.cart-item[data-id="' + productId + '"]');
+            item.querySelector('.item-quantity').textContent = data.quantity;
+          }
+          document.getElementById('totalDisplay').textContent = formatPrice(data.total);
+          document.getElementById('subtotalDisplay').textContent = formatPrice(data.total);
+          document.getElementById('totalItemsCount').textContent = data.total_items;
+
+          const headerBadge = document.getElementById('cartBadge');
+          if (headerBadge) {
+            headerBadge.textContent = data.total_items;
+            if (data.total_items > 0) {
+              headerBadge.classList.remove('hidden');
+            }
+          }
+
+          if (data.total_items === 0) {
+            location.reload();
+          }
+        }
+      });
+  }
+
+  function removeItem(productId) {
+    fetch('/gio-hang/xoa/' + productId + '/', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.querySelector('.cart-item[data-id="' + productId + '"]').remove();
+          document.getElementById('totalDisplay').textContent = formatPrice(data.total);
+          document.getElementById('subtotalDisplay').textContent = formatPrice(data.total);
+
+          const headerBadge = document.getElementById('cartBadge');
+          if (headerBadge) {
+            headerBadge.textContent = data.total_items;
+          }
+
+          if (data.cart_empty) {
+            location.reload();
+          }
+        }
+      });
+  }
+
+  function clearAllCart() {
+    if (confirm('Bạn có chắc muốn xóa tất cả sản phẩm?')) {
+      fetch('/gio-hang/xoa-tat-ca/', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          }
+        });
+    }
+  }
+
+  // Modal functions
+  function openCheckoutModal() {
+    const modal = document.getElementById('checkoutModal');
+    modal.style.display = 'flex';
+    const total = document.getElementById('totalDisplay').textContent;
+    document.getElementById('modalTotal').textContent = total;
+  }
+
+  function closeCheckoutModal() {
+    const modal = document.getElementById('checkoutModal');
+    modal.style.display = 'none';
+  }
+
+  function openSuccessModal() {
+    const modal = document.getElementById('successModal');
+    modal.style.display = 'flex';
+  }
+
+  function closeSuccessModal() {
+    const modal = document.getElementById('successModal');
+    modal.style.display = 'none';
+  }
+
+  // Form submit
+  document.getElementById('checkoutForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const address = document.getElementById('address').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+
+    fetch('/dat-hang/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({
+        address: address,
+        email: email,
+        phone: phone
+      })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          closeCheckoutModal();
+          openSuccessModal();
+        } else {
+          alert(data.message || 'Có lỗi xảy ra. Vui lòng thử lại!');
+        }
+      })
+      .catch(error => {
+        closeCheckoutModal();
+        openSuccessModal();
+      });
+  });
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  document.getElementById('checkoutModal').addEventListener('click', function (e) {
+    if (e.target === this) {
+      closeCheckoutModal();
+    }
+  });
+</script>
+{% endblock %}

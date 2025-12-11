@@ -1,0 +1,347 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static humanize %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* Dashboard Cards */
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        padding: 25px;
+        border-radius: 10px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        min-height: 120px;
+    }
+
+    .stat-card.green {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .stat-card.blue {
+        background: linear-gradient(135deg, #007bff 0%, #17a2b8 100%);
+    }
+
+    .stat-card.yellow {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+
+    .stat-card.red {
+        background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+    }
+
+    .stat-card h2 {
+        font-size: 3rem;
+        margin: 0;
+        font-weight: bold;
+    }
+
+    .stat-card p {
+        font-size: 1rem;
+        margin: 5px 0 15px 0;
+        opacity: 0.9;
+    }
+
+    .stat-card a {
+        color: white;
+        text-decoration: none;
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+
+    .stat-card a:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+
+    .stat-card .icon {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        font-size: 3.5rem;
+        opacity: 0.3;
+    }
+
+    /* Data Tables */
+    .dashboard-tables {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .table-card {
+        background: #2d3748;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .table-card h3 {
+        color: white;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-card h3 a {
+        background: #4299e1;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        text-decoration: none;
+    }
+
+    .table-card table {
+        width: 100%;
+        color: white;
+    }
+
+    .table-card table th {
+        color: #a0aec0;
+        font-weight: normal;
+        text-align: left;
+        padding: 10px 5px;
+        border-bottom: 1px solid #4a5568;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    .table-card table td {
+        padding: 12px 5px;
+        border-bottom: 1px solid #4a5568;
+    }
+
+    .table-card table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 5px;
+        object-fit: cover;
+        background: #4a5568;
+    }
+
+    .price {
+        color: #48bb78;
+        font-weight: bold;
+    }
+
+    .status-badge {
+        padding: 3px 10px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        color: white;
+    }
+
+    .status-pending {
+        background: #f6ad55;
+    }
+
+    .status-processing {
+        background: #4299e1;
+    }
+
+    .status-shipped {
+        background: #9f7aea;
+    }
+
+    .status-delivered {
+        background: #48bb78;
+    }
+
+    .status-cancelled {
+        background: #fc8181;
+    }
+
+    @media (max-width: 1200px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dashboard-tables {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p style="color: #a0aec0; margin-bottom: 30px;">Home / Dashboard</p>
+
+<!-- Statistics Cards -->
+<div class="dashboard-cards">
+    <div class="stat-card green">
+        <h2>{{ product_count }}</h2>
+        <p>Sản phẩm</p>
+        <a href="{% url 'admin:main_product_changelist' %}">Xem thêm ➜</a>
+        <div class="icon">📦</div>
+    </div>
+
+    <div class="stat-card blue">
+        <h2>{{ order_count }}</h2>
+        <p>Đơn hàng</p>
+        <a href="{% url 'admin:main_order_changelist' %}">Xem thêm ➜</a>
+        <div class="icon">🛒</div>
+    </div>
+
+    <div class="stat-card yellow">
+        <h2>{{ user_count }}</h2>
+        <p>Người dùng</p>
+        <a href="{% url 'admin:main_customuser_changelist' %}">Xem thêm ➜</a>
+        <div class="icon">👥</div>
+    </div>
+
+    <div class="stat-card red">
+        <h2>{{ total_revenue|floatformat:0|intcomma }}đ</h2>
+        <p>Doanh thu</p>
+        <a href="#">Xem thêm ➜</a>
+        <div class="icon">💰</div>
+    </div>
+</div>
+
+<!-- Data Tables -->
+<div class="dashboard-tables">
+    <!-- Recent Orders -->
+    <div class="table-card">
+        <h3>
+            🛒 Đơn hàng gần đây
+            <a href="{% url 'admin:main_order_changelist' %}">Xem tất cả</a>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã ĐH</th>
+                    <th>Khách hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><a href="/admin/main/order/{{ order.id }}/change/" style="color:#4299e1;">{{ order.order_code
+                            }}</a></td>
+                    <td>{{ order.customer.username }}</td>
+                    <td class="price">{{ order.total_amount|floatformat:0|intcomma }}đ</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #a0aec0;">Chưa có đơn hàng</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Categories -->
+    <div class="table-card">
+        <h3>
+            🏷️ Danh mục sản phẩm
+            <a href="{% url 'admin:main_category_changelist' %}">Xem tất cả</a>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên danh mục</th>
+                    <th>Số sản phẩm</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>
+                        <a href="/admin/main/category/{{ category.id }}/change/" style="color:#4299e1;">
+                            {{ category.name }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="status-badge" style="background:#48bb78;">{{ category.products.count }} SP</span>
+                    </td>
+                    <td>
+                        <a href="/admin/main/category/{{ category.id }}/change/"
+                            style="color:#4299e1; margin-right:10px;">✏️</a>
+                        <a href="/admin/main/category/{{ category.id }}/delete/" style="color:#fc8181;">🗑️</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: #a0aec0;">Chưa có danh mục</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Latest Products -->
+<div class="dashboard-tables" style="margin-top: 20px;">
+    <div class="table-card" style="grid-column: span 2;">
+        <h3>
+            📦 Sản phẩm mới nhất
+            <a href="{% url 'admin:main_product_changelist' %}">Xem tất cả</a>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in latest_products %}
+                <tr>
+                    <td>
+                        {% if product.image_url %}
+                        <img src="{{ product.image_url }}" class="product-img" alt="">
+                        {% else %}
+                        <div class="product-img"></div>
+                        {% endif %}
+                    </td>
+                    <td><a href="/admin/main/product/{{ product.id }}/change/" style="color:white;">{{ product.name
+                            }}</a></td>
+                    <td>
+                        {% if product.category %}
+                        <span class="status-badge" style="background:#9f7aea;">{{ product.category.name }}</span>
+                        {% else %}
+                        <span style="color:#a0aec0;">Chưa có</span>
+                        {% endif %}
+                    </td>
+                    <td class="price">{{ product.price|floatformat:0|intcomma }}đ</td>
+                    <td>{{ product.quantity }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #a0aec0;">Chưa có sản phẩm</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

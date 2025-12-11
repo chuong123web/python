@@ -1,0 +1,13 @@
+/* Example fun cursors: You can replace these PNGs with your own fun images! */
+html, body {
+  cursor: url('/static/img/fun-cursor.png'), auto;
+}
+.cursor-pointer {
+  cursor: url('/static/img/fun-cursor-pointer.png'), pointer;
+}
+input, textarea {
+  cursor: url('/static/img/fun-cursor-input.png'), text;
+}
+.button-fun {
+  cursor: url('/static/img/fun-cursor-click.png'), pointer;
+}

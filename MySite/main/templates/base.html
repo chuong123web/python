@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Shope{% endblock %}</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/cursors.css">
+  <style>
+    /* Global Font */
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Headings */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    button,
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    /* Input fields */
+    input,
+    textarea,
+    select {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Links */
+    a {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* User dropdown styles */
+    .user-dropdown {
+      position: relative;
+    }
+
+    .user-dropdown .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 45px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      padding: 8px 0;
+      min-width: 150px;
+      z-index: 1000;
+    }
+
+    .user-dropdown .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 16px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .dropdown-menu a:hover {
+      background: #e0f2f1;
+    }
+
+    /* Category dropdown hover styles */
+    .category-dropdown {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .category-dropdown .category-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      padding: 8px 0;
+      min-width: 200px;
+      z-index: 1000;
+    }
+
+    .category-dropdown:hover .category-menu {
+      display: block;
+    }
+
+    .category-menu a {
+      display: block;
+      padding: 10px 16px;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .category-menu a:hover {
+      background: linear-gradient(90deg, #e0f2f1 0%, #b2dfdb 100%);
+      padding-left: 20px;
+    }
+
+    .category-menu .empty-msg {
+      padding: 10px 16px;
+      color: #999;
+      font-style: italic;
+    }
+
+    /* User dropdown hover styles - giống danh mục */
+    .user-dropdown {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .user-dropdown .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      padding: 8px 0;
+      min-width: 150px;
+      z-index: 1000;
+    }
+
+    .user-dropdown:hover .dropdown-menu {
+      display: block;
+    }
+
+    .user-dropdown .dropdown-menu a {
+      display: block;
+      padding: 10px 16px;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .user-dropdown .dropdown-menu a:hover {
+      background: linear-gradient(90deg, #fce4ec 0%, #f8bbd9 100%);
+      padding-left: 20px;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white shadow py-4 mb-8">
+    <div class="container mx-auto flex justify-between items-center px-4">
+      <a href="/" class="text-2xl font-bold text-blue-700">Shope</a>
+
+      <!-- Thanh tìm kiếm sản phẩm với Live Search -->
+      <div class="relative flex-1 max-w-md mx-4">
+        <div class="flex items-center">
+          <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..."
+            class="px-4 py-2 rounded-full border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-400 w-full"
+            autocomplete="off">
+        </div>
+        <div id="searchResults"
+          class="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg z-50 hidden max-h-80 overflow-y-auto">
+        </div>
+      </div>
+      <div class="flex items-center space-x-6">
+        <!-- Trang chủ -->
+        <a href="/" class="text-gray-700 hover:text-blue-600 flex items-center h-10">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Trang chủ</span>
+        </a>
+
+        <!-- Category Dropdown with Hover -->
+        <div class="category-dropdown">
+          <a href="/danh-muc/" class="text-gray-700 hover:text-blue-600 flex items-center h-10">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Danh mục</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <div class="category-menu">
+            {% if nav_categories %}
+            {% for category in nav_categories %}
+            <a href="/danh-muc/{{ category.slug }}/">{{ category.name }}</a>
+            {% endfor %}
+            {% else %}
+            <span class="empty-msg">Chưa có danh mục</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <a href="/gio-hang/" class="text-gray-700 hover:text-blue-600 relative flex items-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="cartBadge"
+            class="hidden absolute -top-2 -right-2 bg-pink-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </a>
+        <div class="user-dropdown relative ml-2">
+          <div
+            class="flex items-center justify-center w-10 h-10 rounded-full {% if user.is_authenticated %}bg-gradient-to-r from-pink-400 to-purple-500 text-white{% else %}bg-gray-200{% endif %} hover:bg-gradient-to-r hover:from-pink-400 hover:to-purple-500 hover:text-white hover:scale-110 hover:shadow-lg cursor-pointer transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M5.121 17.804A9 9 0 1112 21a9 9 0 01-6.879-3.196z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div id="userDropdown" class="dropdown-menu">
+            {% if user.is_authenticated %}
+            <div class="px-4 py-2 border-b border-gray-200">
+              <div class="text-xs text-gray-500">Xin chào</div>
+              <div class="font-medium text-gray-800 truncate">{{ user.email }}</div>
+            </div>
+            {% if user.is_staff or user.role == 'admin' %}
+            <a href="/admin/" class="text-purple-600 font-medium">⚙️ Quản lý Admin</a>
+            {% endif %}
+            <a href="/don-hang/">📦 Đơn hàng của tôi</a>
+            <a href="/logout/" class="text-red-500 hover:bg-red-50">🚪 Đăng xuất</a>
+            {% else %}
+            <a href="/login/">🔑 Đăng nhập</a>
+            <a href="/register/">📝 Đăng ký</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    function toggleDropdown() {
+      var dropdown = document.getElementById('userDropdown');
+      dropdown.classList.toggle('show');
+    }
+
+    // Đóng dropdown khi click bên ngoài
+    window.onclick = function (event) {
+      if (!event.target.matches('#userBtn') && !event.target.closest('#userBtn')) {
+        var dropdown = document.getElementById('userDropdown');
+        if (dropdown.classList.contains('show')) {
+          dropdown.classList.remove('show');
+        }
+      }
+      // Đóng search results khi click bên ngoài
+      if (!event.target.closest('#searchInput') && !event.target.closest('#searchResults')) {
+        document.getElementById('searchResults').classList.add('hidden');
+      }
+    }
+
+    // Live Search
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+
+      if (query.length < 1) {
+        searchResults.classList.add('hidden');
+        return;
+      }
+
+      searchTimeout = setTimeout(() => {
+        fetch('/api/search/?q=' + encodeURIComponent(query))
+          .then(response => response.json())
+          .then(data => {
+            if (data.products.length > 0) {
+              searchResults.innerHTML = data.products.map(p => `
+                <a href="/san-pham/${p.id}/" class="flex items-center p-3 hover:bg-gray-100 border-b last:border-b-0">
+                  <div class="w-12 h-12 bg-gray-200 rounded mr-3 flex-shrink-0 overflow-hidden">
+                    ${p.image ? `<img src="${p.image}" class="w-full h-full object-cover">` : ''}
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-medium text-gray-800">${p.name}</div>
+                    <div class="text-teal-600 text-sm font-bold">${p.price.toLocaleString('vi-VN')}đ</div>
+                  </div>
+                </a>
+              `).join('');
+              searchResults.classList.remove('hidden');
+            } else {
+              searchResults.innerHTML = '<div class="p-3 text-gray-500 text-center">Không tìm thấy sản phẩm</div>';
+              searchResults.classList.remove('hidden');
+            }
+          });
+      }, 300);
+    });
+
+    searchInput.addEventListener('focus', function () {
+      if (this.value.trim().length >= 1 && searchResults.innerHTML) {
+        searchResults.classList.remove('hidden');
+      }
+    });
+
+    // Bấm Enter để chuyển đến trang tìm kiếm
+    searchInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        const query = this.value.trim();
+        if (query.length >= 1) {
+          window.location.href = '/tim-kiem/?q=' + encodeURIComponent(query);
+        }
+      }
+    });
+
+    // Thêm sản phẩm vào giỏ hàng (AJAX)
+    function addToCart(productId) {
+      fetch('/gio-hang/them/' + productId + '/', {
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Cập nhật số lượng giỏ hàng
+            const cartBadge = document.getElementById('cartBadge');
+            if (cartBadge) {
+              cartBadge.textContent = data.total_items;
+              cartBadge.classList.remove('hidden');
+            }
+            // Hiển thị thông báo
+            showToast(data.message);
+          }
+        });
+    }
+
+    // Hiển thị thông báo toast
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-pulse';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+
+    // Load số lượng giỏ hàng khi trang được tải
+    function loadCartCount() {
+      fetch('/api/cart-count/')
+        .then(response => response.json())
+        .then(data => {
+          const cartBadge = document.getElementById('cartBadge');
+          if (cartBadge && data.count > 0) {
+            cartBadge.textContent = data.count;
+            cartBadge.classList.remove('hidden');
+          }
+        });
+    }
+
+    // Gọi khi trang load xong
+    document.addEventListener('DOMContentLoaded', function () {
+      loadCartCount();
+
+      // Xử lý click cho các nút thêm giỏ hàng (data attribute)
+      document.querySelectorAll('.add-cart-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var productId = this.getAttribute('data-product-id');
+          if (productId) {
+            addToCart(productId);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>
